@@ -4,21 +4,21 @@ package com.innbank.innbank_api.dto;
 //  y la capa de negocio. Se utiliza para mostrar los datos de manera
 //no comprometedora
 public class ClienteDto {
-private Long numeroCliente;
+private Long idCliente;
 private String nombre;  
 private String apellidoPaterno;
-public ClienteDto(Long numeroCliente, String nombre, String apellidoPaterno) {
-    this.numeroCliente = numeroCliente;
+public ClienteDto(Long idCliente, String nombre, String apellidoPaterno) {
+    this.idCliente = idCliente;
     this.nombre = nombre;
     this.apellidoPaterno = apellidoPaterno;
 }
 public ClienteDto() {
 }
-public Long getNumeroCliente() {
-    return numeroCliente;
+public Long getIdCliente() {
+    return idCliente;
 }
-public void setNumeroCliente(Long numeroCliente) {
-    this.numeroCliente = numeroCliente;
+public void setIdCliente(Long idCliente) {
+    this.idCliente = idCliente;
 }
 public String getNombre() {
     return nombre;

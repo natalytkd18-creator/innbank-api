@@ -14,32 +14,38 @@ public class ClienteEntity {
     //Como es autoincrement
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     //Indica  a que columna se refiere
-    @Column(name="numero_cliente")
-    private Long numeroCliente;
+    @Column(name="id_cliente")
+    private Long idCliente;
     @Column(name="nombre")
     private String nombre;
     @Column (name="apellido_paterno")
     private String apellidoPaterno;
     @Column (name="apellido_materno")
     private String apellidoMaterno;
+    @Column (name="telefono")
+    private String telefono;
+    @Column (name="correo")
+    private String correo;
     @Column (name="pin")
     private String pin;
-    public ClienteEntity(Long numeroCliente, String nombre, String apellidoPaterno, String apellidoMaterno,
-            String pin) {
-        this.numeroCliente = numeroCliente;
+    public ClienteEntity(Long idCliente, String nombre, String apellidoPaterno, String apellidoMaterno,
+            String telefono, String correo, String pin) {
+        this.idCliente = idCliente;
         this.nombre = nombre;
         this.apellidoPaterno = apellidoPaterno;
         this.apellidoMaterno = apellidoMaterno;
+        this.telefono = telefono;
+        this.correo = correo;
         this.pin = pin;
     }
 
     public ClienteEntity() {
     }
-    public Long getNumeroCliente() {
-        return numeroCliente;
+    public Long getIdCliente() {
+        return idCliente;
     }
-    public void setNumeroCliente(Long numeroCliente) {
-        this.numeroCliente = numeroCliente;
+    public void setIdCliente(Long idCliente) {
+        this.idCliente = idCliente;
     }
     public String getNombre() {
         return nombre;
@@ -58,6 +64,18 @@ public class ClienteEntity {
     }
     public void setApellidoMaterno(String apellidoMaterno) {
         this.apellidoMaterno = apellidoMaterno;
+    }
+    public String getTelefono() {
+        return telefono;
+    }
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+    public String getCorreo() {
+        return correo;
+    }
+    public void setCorreo(String correo) {
+        this.correo = correo;
     }
     public String getPin() {
         return pin;

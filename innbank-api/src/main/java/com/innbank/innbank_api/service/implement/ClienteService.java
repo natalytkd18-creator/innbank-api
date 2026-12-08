@@ -21,7 +21,7 @@ public class ClienteService implements IClienteService{
         
         return clienteRepository.findAll().stream().map(
             cliente->
-            new ClienteDto(cliente.getNumeroCliente(),
+            new ClienteDto(cliente.getIdCliente(),
         cliente.getNombre(),cliente.getApellidoPaterno())
         ).toList();
     }
