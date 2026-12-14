@@ -1,19 +1,29 @@
 package com.innbank.innbank_api.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
+@NoArgsConstructor 
+@AllArgsConstructor 
+@Data 
 @Entity
 @Table(name="cliente")
 public class ClienteEntity {
-    @Id //Indicar que el atributo es la llave primaria
-    //Como es autoincrement
+    @Id 
     @GeneratedValue (strategy = GenerationType.IDENTITY)
-    //Indica  a que columna se refiere
     @Column(name="id_cliente")
     private Long idCliente;
     @Column(name="nombre")
@@ -28,6 +38,14 @@ public class ClienteEntity {
     private String correo;
     @Column (name="pin")
     private String pin;
+
+    //Un cliente, muchas cuentas.
+    @OneToMany(mappedBy = "cliente")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<CuentaEntity> cuentas = new ArrayList<>();
+
+    
     public ClienteEntity(Long idCliente, String nombre, String apellidoPaterno, String apellidoMaterno,
             String telefono, String correo, String pin) {
         this.idCliente = idCliente;
@@ -38,51 +56,4 @@ public class ClienteEntity {
         this.correo = correo;
         this.pin = pin;
     }
-
-    public ClienteEntity() {
-    }
-    public Long getIdCliente() {
-        return idCliente;
-    }
-    public void setIdCliente(Long idCliente) {
-        this.idCliente = idCliente;
-    }
-    public String getNombre() {
-        return nombre;
-    }
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-    public String getApellidoPaterno() {
-        return apellidoPaterno;
-    }
-    public void setApellidoPaterno(String apellidoPaterno) {
-        this.apellidoPaterno = apellidoPaterno;
-    }
-    public String getApellidoMaterno() {
-        return apellidoMaterno;
-    }
-    public void setApellidoMaterno(String apellidoMaterno) {
-        this.apellidoMaterno = apellidoMaterno;
-    }
-    public String getTelefono() {
-        return telefono;
-    }
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
-    public String getCorreo() {
-        return correo;
-    }
-    public void setCorreo(String correo) {
-        this.correo = correo;
-    }
-    public String getPin() {
-        return pin;
-    }
-    public void setPin(String pin) {
-        this.pin = pin;
-    }
-
-    
 }
