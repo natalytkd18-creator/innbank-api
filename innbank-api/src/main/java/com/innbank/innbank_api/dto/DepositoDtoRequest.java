@@ -13,4 +13,6 @@ import lombok.NoArgsConstructor;
 public class DepositoDtoRequest {
     private String tipo;
     private BigDecimal monto;
+    private Long idCuentaOrigen;
+    private Long idCuentaDestino;
 }
