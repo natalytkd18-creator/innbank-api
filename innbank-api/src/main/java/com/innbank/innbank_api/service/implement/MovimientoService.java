@@ -1,10 +1,17 @@
 package com.innbank.innbank_api.service.implement;
 
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +27,7 @@ import com.innbank.innbank_api.service.IMovimientoService;
 public class MovimientoService implements IMovimientoService {
     private final CuentaRepository cuentaRepository;
     private final MovimientoRepository movimientoRepository;
+    private static final int TAMANIO_MAXIMO = 50;
 
     public MovimientoService(CuentaRepository cuentaRepository, MovimientoRepository movimientoRepository) {
         this.cuentaRepository = cuentaRepository;
@@ -34,11 +42,11 @@ public class MovimientoService implements IMovimientoService {
 
         Optional<CuentaEntity> cuentaEncontrada = cuentaRepository.findById(idCuenta);
         if(cuentaEncontrada.isEmpty()){
-            return null; //404
+            return null; 
         }
         CuentaEntity cuenta = cuentaEncontrada.get();
 
-        cuenta.depositar(monto); //saldo.add(monto)
+        cuenta.depositar(monto); 
         MovimientoEntity guardado = registrar(cuenta, "DEPOSITO", monto);
         return convertirADto(cuenta, guardado);
     }
@@ -52,7 +60,7 @@ public class MovimientoService implements IMovimientoService {
 
         Optional<CuentaEntity> cuentaEncontrada = cuentaRepository.findById(idCuenta);
         if(cuentaEncontrada.isEmpty()){
-            return null; //404
+            return null; 
         }
         CuentaEntity cuenta = cuentaEncontrada.get();
 
@@ -91,6 +99,33 @@ public class MovimientoService implements IMovimientoService {
         MovimientoEntity movOrigen = registrar(origen, "TRANSFERENCIA", monto);
 
         return List.of(convertirADto(origen, movOrigen), convertirADto(destino, movDestino));
+    }
+
+ 
+    @Override
+    @Transactional(readOnly = true)
+    public Page<DepositoDtoResponse> historial(Long numero, LocalDate desde, LocalDate hasta, Pageable p) {
+    
+        if(desde.isAfter(hasta)){
+            throw new IllegalArgumentException("La fecha desde no puede ser posterior a hasta");
+        }
+       
+        if(!cuentaRepository.existsById(numero)){
+            return null; //404
+        }
+        
+        Pageable pagina = PageRequest.of(p.getPageNumber(), Math.min(p.getPageSize(), TAMANIO_MAXIMO),
+                Sort.by(Sort.Direction.DESC, "fecha"));
+
+       
+        LocalDateTime inicio = desde.atStartOfDay();
+        LocalDateTime fin = hasta.atTime(LocalTime.MAX);
+
+       
+        return movimientoRepository.findByCuenta_IdCuentaAndFechaBetween(numero, inicio, fin, pagina).map(
+            mov -> new DepositoDtoResponse(numero, null, mov.getTipo(), null,
+                    mov.getIdMovimiento(), mov.getMonto(), mov.getFecha())
+        );
     }
 
     //El monto debe ser mayor a 0
