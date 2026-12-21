@@ -22,6 +22,9 @@ import com.innbank.innbank_api.dto.DepositoDtoRequest;
 import com.innbank.innbank_api.dto.DepositoDtoResponse;
 import com.innbank.innbank_api.service.implement.MovimientoService;
 
+import jakarta.validation.Valid;
+
+
 @RestController
 @RequestMapping("/api")
 public class MovimientoController {
@@ -32,66 +35,29 @@ public class MovimientoController {
         this.movimientoService = movimientoService;
     }
 
-    
     @PostMapping("/cuentas/{idCuenta}/depositos")
-    public ResponseEntity<?> depositar(@PathVariable Long idCuenta, @RequestBody DepositoDtoRequest request) {
-        try {
-            DepositoDtoResponse deposito = movimientoService.depositar(idCuenta, request);
-            if(deposito == null){
-                return ResponseEntity.notFound().build();
-            }
-            return ResponseEntity.status(HttpStatus.CREATED).body(deposito);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<DepositoDtoResponse> depositar(@PathVariable Long idCuenta,
+            @Valid @RequestBody DepositoDtoRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(movimientoService.depositar(idCuenta, request));
     }
 
-    
-    
     @PostMapping("/cuentas/{idCuenta}/retiros")
-    public ResponseEntity<?> retirar(@PathVariable Long idCuenta, @RequestBody DepositoDtoRequest request) {
-        try {
-            DepositoDtoResponse retiro = movimientoService.retirar(idCuenta, request);
-            if(retiro == null){
-                return ResponseEntity.notFound().build();
-            }
-            return ResponseEntity.status(HttpStatus.CREATED).body(retiro);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        }
+    public ResponseEntity<DepositoDtoResponse> retirar(@PathVariable Long idCuenta,
+            @Valid @RequestBody DepositoDtoRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(movimientoService.retirar(idCuenta, request));
     }
 
-    
     @PostMapping("/transferencias")
-    public ResponseEntity<?> transferir(@RequestBody DepositoDtoRequest request) {
-        try {
-            List<DepositoDtoResponse> movimientos = movimientoService.transferir(request);
-            if(movimientos == null){
-                return ResponseEntity.notFound().build();
-            }
-            return ResponseEntity.status(HttpStatus.CREATED).body(movimientos);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        }
+    public ResponseEntity<List<DepositoDtoResponse>> transferir(@Valid @RequestBody DepositoDtoRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(movimientoService.transferir(request));
     }
+
     @GetMapping("/cuentas/{numero}/movimientos")
-    public ResponseEntity<?> historial(
+    public ResponseEntity<Page<DepositoDtoResponse>> historial(
             @PathVariable Long numero,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @PageableDefault(size = 10, sort = "fecha", direction = Sort.Direction.DESC) Pageable p) {
-        try {
-            Page<DepositoDtoResponse> pagina = movimientoService.historial(numero, desde, hasta, p);
-            if(pagina == null){
-                return ResponseEntity.notFound().build();
-            }
-            return ResponseEntity.ok(pagina);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(movimientoService.historial(numero, desde, hasta, p));
     }
 }

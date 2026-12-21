@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,10 +18,14 @@ import com.innbank.innbank_api.dto.DepositoDtoRequest;
 import com.innbank.innbank_api.dto.DepositoDtoResponse;
 import com.innbank.innbank_api.entity.CuentaEntity;
 import com.innbank.innbank_api.entity.MovimientoEntity;
+import com.innbank.innbank_api.exception.RecursoNoEncontradoException;
 import com.innbank.innbank_api.repository.CuentaRepository;
 import com.innbank.innbank_api.repository.MovimientoRepository;
 import com.innbank.innbank_api.service.IMovimientoService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class MovimientoService implements IMovimientoService {
     private final CuentaRepository cuentaRepository;
@@ -39,15 +42,11 @@ public class MovimientoService implements IMovimientoService {
     @Transactional
     public DepositoDtoResponse depositar(Long idCuenta, DepositoDtoRequest request) {
         BigDecimal monto = validarMonto(request.getMonto());
-
-        Optional<CuentaEntity> cuentaEncontrada = cuentaRepository.findById(idCuenta);
-        if(cuentaEncontrada.isEmpty()){
-            return null; 
-        }
-        CuentaEntity cuenta = cuentaEncontrada.get();
+        CuentaEntity cuenta = buscarCuenta(idCuenta); 
 
         cuenta.depositar(monto); 
         MovimientoEntity guardado = registrar(cuenta, "DEPOSITO", monto);
+        log.info("Deposito de {} en la cuenta {}", monto, idCuenta);
         return convertirADto(cuenta, guardado);
     }
 
@@ -57,20 +56,16 @@ public class MovimientoService implements IMovimientoService {
     @Transactional
     public DepositoDtoResponse retirar(Long idCuenta, DepositoDtoRequest request) {
         BigDecimal monto = validarMonto(request.getMonto());
-
-        Optional<CuentaEntity> cuentaEncontrada = cuentaRepository.findById(idCuenta);
-        if(cuentaEncontrada.isEmpty()){
-            return null; 
-        }
-        CuentaEntity cuenta = cuentaEncontrada.get();
+        CuentaEntity cuenta = buscarCuenta(idCuenta); //404 si no existe
 
         cuenta.retirar(monto); 
         MovimientoEntity guardado = registrar(cuenta, "RETIRO", monto);
+        log.info("Retiro de {} de la cuenta {}", monto, idCuenta);
         return convertirADto(cuenta, guardado);
     }
 
     //TRANSFERENCIA: retira de una cuenta y deposita en otra, todo o nada.
- 
+  
     @Override
     @Transactional
     public List<DepositoDtoResponse> transferir(DepositoDtoRequest request) {
@@ -82,53 +77,49 @@ public class MovimientoService implements IMovimientoService {
             throw new IllegalArgumentException("La cuenta origen y destino no pueden ser la misma");
         }
 
-        Optional<CuentaEntity> origenEncontrada = cuentaRepository.findById(request.getIdCuentaOrigen());
-        Optional<CuentaEntity> destinoEncontrada = cuentaRepository.findById(request.getIdCuentaDestino());
-        if(origenEncontrada.isEmpty() || destinoEncontrada.isEmpty()){
-            return null; //404
-        }
-        CuentaEntity origen = origenEncontrada.get();
-        CuentaEntity destino = destinoEncontrada.get();
+        CuentaEntity origen = buscarCuenta(request.getIdCuentaOrigen());   //404 si no existe
+        CuentaEntity destino = buscarCuenta(request.getIdCuentaDestino()); //404 si no existe
 
-        
         destino.depositar(monto);
         MovimientoEntity movDestino = registrar(destino, "TRANSFERENCIA", monto);
 
-        
-        origen.retirar(monto);
+        origen.retirar(monto); //SaldoInsuficienteException -> ROLLBACK -> 409
         MovimientoEntity movOrigen = registrar(origen, "TRANSFERENCIA", monto);
 
+        log.info("Transferencia de {} de la cuenta {} a la cuenta {}",
+                monto, origen.getIdCuenta(), destino.getIdCuenta());
         return List.of(convertirADto(origen, movOrigen), convertirADto(destino, movDestino));
     }
 
- 
+    //HISTORIAL por paginas 
     @Override
     @Transactional(readOnly = true)
     public Page<DepositoDtoResponse> historial(Long numero, LocalDate desde, LocalDate hasta, Pageable p) {
-    
         if(desde.isAfter(hasta)){
             throw new IllegalArgumentException("La fecha desde no puede ser posterior a hasta");
         }
-       
         if(!cuentaRepository.existsById(numero)){
-            return null; //404
+            throw new RecursoNoEncontradoException("No existe la cuenta " + numero);
         }
-        
+
         Pageable pagina = PageRequest.of(p.getPageNumber(), Math.min(p.getPageSize(), TAMANIO_MAXIMO),
                 Sort.by(Sort.Direction.DESC, "fecha"));
 
-       
         LocalDateTime inicio = desde.atStartOfDay();
         LocalDateTime fin = hasta.atTime(LocalTime.MAX);
 
-       
         return movimientoRepository.findByCuenta_IdCuentaAndFechaBetween(numero, inicio, fin, pagina).map(
             mov -> new DepositoDtoResponse(numero, null, mov.getTipo(), null,
                     mov.getIdMovimiento(), mov.getMonto(), mov.getFecha())
         );
     }
 
-    //El monto debe ser mayor a 0
+  
+    private CuentaEntity buscarCuenta(Long idCuenta) {
+        return cuentaRepository.findById(idCuenta)
+            .orElseThrow(() -> new RecursoNoEncontradoException("No existe la cuenta " + idCuenta));
+    }
+
     private BigDecimal validarMonto(BigDecimal monto) {
         if(monto == null || monto.compareTo(BigDecimal.ZERO) <= 0){
             throw new IllegalArgumentException("El monto debe ser mayor a 0");
@@ -136,7 +127,6 @@ public class MovimientoService implements IMovimientoService {
         return monto;
     }
 
-    
     private MovimientoEntity registrar(CuentaEntity cuenta, String tipo, BigDecimal monto) {
         MovimientoEntity movimiento = new MovimientoEntity(cuenta, tipo, monto, LocalDateTime.now());
         return movimientoRepository.save(movimiento);

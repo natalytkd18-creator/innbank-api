@@ -2,7 +2,6 @@ package com.innbank.innbank_api.service.implement;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +12,7 @@ import com.innbank.innbank_api.dto.DepositoDtoRequest;
 import com.innbank.innbank_api.dto.DepositoDtoResponse;
 import com.innbank.innbank_api.entity.ClienteEntity;
 import com.innbank.innbank_api.entity.CuentaEntity;
+import com.innbank.innbank_api.exception.RecursoNoEncontradoException;
 import com.innbank.innbank_api.repository.ClienteRepository;
 import com.innbank.innbank_api.repository.CuentaRepository;
 import com.innbank.innbank_api.service.IClienteService;
@@ -36,11 +36,9 @@ public class ClienteService implements IClienteService{
 
     @Override
     public ClienteDto readByNumero(Long numero) {
-        Optional<ClienteEntity> clienteEncontrado = clienteRepository.findById(numero);
-        if(clienteEncontrado.isPresent()){
-            return convertirADto(clienteEncontrado.get());
-        }
-        return null;
+        ClienteEntity cliente = clienteRepository.findById(numero)
+            .orElseThrow(() -> new RecursoNoEncontradoException("No existe el cliente " + numero));
+        return convertirADto(cliente);
     }
 
     @Override
@@ -54,7 +52,7 @@ public class ClienteService implements IClienteService{
     @Override
     public List<DepositoDtoResponse> readCuentas(Long numero) {
         if(!clienteRepository.existsById(numero)){
-            return null; //el controlador responde 404
+            throw new RecursoNoEncontradoException("No existe el cliente " + numero);
         }
         return cuentaRepository.findByCliente_IdCliente(numero).stream().map(
             cuenta -> new DepositoDtoResponse(cuenta.getIdCuenta(), numero, cuenta.getTipo(), cuenta.getSaldo())
@@ -71,12 +69,10 @@ public class ClienteService implements IClienteService{
             throw new IllegalArgumentException("Tipo de cuenta no valido: usa AHORRO o CORRIENTE");
         }
         
-        Optional<ClienteEntity> clienteEncontrado = clienteRepository.findById(numero);
-        if(clienteEncontrado.isEmpty()){
-            return null; 
-        }
-        
-        CuentaEntity nueva = new CuentaEntity(clienteEncontrado.get(), tipo, BigDecimal.ZERO);
+        ClienteEntity cliente = clienteRepository.findById(numero)
+            .orElseThrow(() -> new RecursoNoEncontradoException("No existe el cliente " + numero));
+
+        CuentaEntity nueva = new CuentaEntity(cliente, tipo, BigDecimal.ZERO);
         CuentaEntity guardada = cuentaRepository.save(nueva);
         return new DepositoDtoResponse(guardada.getIdCuenta(), numero, guardada.getTipo(), guardada.getSaldo());
     }

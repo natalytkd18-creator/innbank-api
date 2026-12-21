@@ -16,6 +16,10 @@ import com.innbank.innbank_api.dto.ClienteDtoRequest;
 import com.innbank.innbank_api.dto.DepositoDtoRequest;
 import com.innbank.innbank_api.dto.DepositoDtoResponse;
 import com.innbank.innbank_api.service.implement.ClienteService;
+
+import jakarta.validation.Valid;
+
+
 @RestController
 @RequestMapping ("/api/v4")
 public class ClienteController {
@@ -31,42 +35,29 @@ public class ClienteController {
         return clienteService.readAllClientes();
     }
 
-   @GetMapping("/clientes/{numero}")
-public ResponseEntity<ClienteDto> readByNumero(@PathVariable Long numero) {
-        ClienteDto cliente = clienteService.readByNumero(numero);
-        if(cliente == null){
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(cliente);
+ 
+    @GetMapping("/clientes/{numero}")
+    public ResponseEntity<ClienteDto> readByNumero(@PathVariable Long numero) {
+        return ResponseEntity.ok(clienteService.readByNumero(numero));
     }
 
+    
     @PostMapping("/clientes")
-    public ResponseEntity<ClienteDto> create(@RequestBody ClienteDtoRequest cliente) {
+    public ResponseEntity<ClienteDto> create(@Valid @RequestBody ClienteDtoRequest cliente) {
         return ResponseEntity.status(HttpStatus.CREATED).body(clienteService.create(cliente));
     }
 
-    
+  
     @GetMapping("/clientes/{numero}/cuentas")
-public ResponseEntity<List<DepositoDtoResponse>> readCuentas(@PathVariable Long numero) {
-        List<DepositoDtoResponse> cuentas = clienteService.readCuentas(numero);
-        if(cuentas == null){
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(cuentas);
+    public ResponseEntity<List<DepositoDtoResponse>> readCuentas(@PathVariable Long numero) {
+        return ResponseEntity.ok(clienteService.readCuentas(numero));
     }
 
-    
+  
     @PostMapping("/clientes/{numero}/cuentas")
-    public ResponseEntity<?> abrirCuenta(@PathVariable Long numero, @RequestBody DepositoDtoRequest request) {
-        try {
-            DepositoDtoResponse cuenta = clienteService.abrirCuenta(numero, request);
-            if(cuenta == null){
-                return ResponseEntity.notFound().build();
-            }
-            return ResponseEntity.status(HttpStatus.CREATED).body(cuenta);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<DepositoDtoResponse> abrirCuenta(@PathVariable Long numero,
+            @Valid @RequestBody DepositoDtoRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(clienteService.abrirCuenta(numero, request));
     }
 }
 
