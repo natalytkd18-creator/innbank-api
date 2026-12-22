@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import com.innbank.innbank_api.exception.SaldoInsuficienteException;
+
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -56,10 +56,10 @@ public class CuentaEntity {
         this.saldo = this.saldo.add(monto);
     }
 
-    //Resta el monto al saldo
+    //Resta el monto al saldo, si alcanza. Si no, IllegalStateException -> 409
     public void retirar(BigDecimal monto) {
         if (this.saldo.compareTo(monto) < 0) {
-            throw new SaldoInsuficienteException("Saldo insuficiente en la cuenta " + this.idCuenta);
+            throw new IllegalStateException("Saldo insuficiente en la cuenta " + this.idCuenta);
         }
         this.saldo = this.saldo.subtract(monto);
     }

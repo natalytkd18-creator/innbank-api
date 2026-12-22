@@ -39,7 +39,7 @@ public class ClienteEntity {
     @Column (name="pin")
     private String pin;
 
-    //Un cliente, muchas cuentas.
+  
     @OneToMany(mappedBy = "cliente")
     @ToString.Exclude
     @EqualsAndHashCode.Exclude

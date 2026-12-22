@@ -1,7 +1,6 @@
 package com.innbank.innbank_api.controller;
 
 import java.time.LocalDate;
-import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,18 +19,20 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.innbank.innbank_api.dto.DepositoDtoRequest;
 import com.innbank.innbank_api.dto.DepositoDtoResponse;
-import com.innbank.innbank_api.service.implement.MovimientoService;
+import com.innbank.innbank_api.dto.MovimientoDto;
+import com.innbank.innbank_api.dto.RetiroDtoRequest;
+import com.innbank.innbank_api.dto.RetiroDtoResponse;
+import com.innbank.innbank_api.service.IMovimientoService;
 
 import jakarta.validation.Valid;
-
 
 @RestController
 @RequestMapping("/api")
 public class MovimientoController {
 
-    private final MovimientoService movimientoService;
+    private final IMovimientoService movimientoService;
 
-    public MovimientoController(MovimientoService movimientoService) {
+    public MovimientoController(IMovimientoService movimientoService) {
         this.movimientoService = movimientoService;
     }
 
@@ -42,22 +43,18 @@ public class MovimientoController {
     }
 
     @PostMapping("/cuentas/{idCuenta}/retiros")
-    public ResponseEntity<DepositoDtoResponse> retirar(@PathVariable Long idCuenta,
-            @Valid @RequestBody DepositoDtoRequest request) {
+    public ResponseEntity<RetiroDtoResponse> retirar(@PathVariable Long idCuenta,
+            @Valid @RequestBody RetiroDtoRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(movimientoService.retirar(idCuenta, request));
     }
 
-    @PostMapping("/transferencias")
-    public ResponseEntity<List<DepositoDtoResponse>> transferir(@Valid @RequestBody DepositoDtoRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(movimientoService.transferir(request));
-    }
-
-    @GetMapping("/cuentas/{numero}/movimientos")
-    public ResponseEntity<Page<DepositoDtoResponse>> historial(
-            @PathVariable Long numero,
+    @GetMapping("/cuentas/{idCuenta}/movimientos")
+    public ResponseEntity<Page<MovimientoDto>> historial(
+            @PathVariable Long idCuenta,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @PageableDefault(size = 10, sort = "fecha", direction = Sort.Direction.DESC) Pageable p) {
-        return ResponseEntity.ok(movimientoService.historial(numero, desde, hasta, p));
+        return ResponseEntity.ok(movimientoService.historial(idCuenta, desde, hasta, p));
     }
 }
+

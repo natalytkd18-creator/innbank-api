@@ -29,7 +29,7 @@ public class MovimientoEntity {
     @Column(name="id_movimiento")
     private Long idMovimiento;
 
-    //Muchos movimientos pertenecen a una cuenta
+  
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="id_cuenta")
     @ToString.Exclude
