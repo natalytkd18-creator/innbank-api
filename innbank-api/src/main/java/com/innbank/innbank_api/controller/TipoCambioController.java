@@ -20,10 +20,10 @@ public class TipoCambioController {
         this.tipoCambioService = tipoCambioService;
     }
 
-    //GET /api/cuentas/1/saldo?moneda=USD
-    @GetMapping("/cuentas/{idCuenta}/saldo")
-    public ResponseEntity<SaldoConvertidoDto> saldoEn(@PathVariable Long idCuenta,
+   
+    @GetMapping("/cuentas/{numero}/saldo")
+    public ResponseEntity<SaldoConvertidoDto> saldoEn(@PathVariable Long numero,
             @RequestParam(defaultValue = "USD") String moneda) {
-        return ResponseEntity.ok(tipoCambioService.saldoEn(idCuenta, moneda));
+        return ResponseEntity.ok(tipoCambioService.saldoEn(numero, moneda));
     }
 }

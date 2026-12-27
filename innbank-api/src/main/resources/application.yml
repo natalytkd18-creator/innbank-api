@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: innbank-api
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/innbank
+    username: root
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          tipo-cambio:
+            connect-timeout: 3000
+            read-timeout: 5000
+
+
+tipo-cambio:
+  url: https://6b2b2c5f087af5a3abc9db17.mockapi.io/api/v1/
+
+  retryer:
+    period: 500
+    max-period: 2000
+    max-attempts: 3
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+  override-with-generic-response: false
