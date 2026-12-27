@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.innbank</groupId>
 	<artifactId>innbank-api</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>4.0.0</version>
 	<name/>
 	<description/>
 	<url/>
@@ -28,6 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+				<spring-cloud.version>2026.0.0</spring-cloud.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -84,7 +85,28 @@
 			<artifactId>h2</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>3.2.1</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+		</dependency>
 	    </dependencies>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
 	<build>
 		<plugins>
@@ -134,9 +156,22 @@
 				<version>0.8.14</version>
 				<configuration>
 					<!-- No se mide: los DTO (solo guardan datos) y la clase main -->
+					<!-- Solo se miden TUS clases; asi JaCoCo no intenta leer librerias ni clases internas de Java -->
+					<includes>
+						<include>com/innbank/**</include>
+					</includes>
 					<excludes>
 						<exclude>**/dto/**</exclude>
 						<exclude>**/InnbankApiApplication.class</exclude>
+						<!-- Clases internas de Java y clases que Mockito/Hibernate crean al vuelo:
+						     JaCoCo 0.8.14 no puede leerlas con Java 27 y solo llenaban la salida de errores -->
+						<exclude>java/**</exclude>
+						<exclude>javax/**</exclude>
+						<exclude>jdk/**</exclude>
+						<exclude>sun/**</exclude>
+						<exclude>**/*$MockitoMock$*</exclude>
+						<exclude>**/*$HibernateProxy*</exclude>
+						<exclude>**/*$HibernateInstantiator*</exclude>
 					</excludes>
 				</configuration>
 				<executions>

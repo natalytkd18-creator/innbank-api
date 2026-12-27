@@ -15,6 +15,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import com.innbank.innbank_api.dto.ErrorDto;
 
+import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
@@ -65,6 +66,13 @@ public class ManejadorDeErrores {
     public ErrorDto peticionMalFormada(Exception e, HttpServletRequest request) {
         log.warn("Rechazada: {}", e.getMessage());
         return crear(HttpStatus.BAD_REQUEST, "La peticion tiene parametros o JSON invalidos", request);
+    }
+
+    @ExceptionHandler(FeignException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ErrorDto servicioExterno(FeignException e, HttpServletRequest request) {
+        log.error("Fallo el servicio de tipo de cambio: status {}", e.status());
+        return crear(HttpStatus.SERVICE_UNAVAILABLE, "El servicio de tipo de cambio no esta disponible", request);
     }
 
     private ErrorDto crear(HttpStatus status, String mensaje, HttpServletRequest request) {
